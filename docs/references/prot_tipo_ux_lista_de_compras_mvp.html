@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CestaÁgil — Protótipo UX MVP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar barras de rolagem mantendo funcionalidade */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animações suaves para Bottom Sheets */
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center justify-center p-0 sm:p-4 font-sans text-slate-900 select-none">
+
+    <!-- Barra Superior de Navegação Rápida do Protótipo -->
+    <div class="w-full max-w-[420px] bg-slate-800/90 backdrop-blur border border-slate-700/80 text-white px-3 py-2 sm:rounded-2xl sm:mb-3 flex items-center justify-between gap-1.5 z-50 shadow-lg">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pl-1 hidden xs:inline">Fluxo MVP:</span>
+        <div class="flex flex-1 gap-1 bg-slate-900/80 p-1 rounded-xl">
+            <button onclick="navigateTo('lists')" id="nav-lists" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                1. Listas
+            </button>
+            <button onclick="navigateTo('builder')" id="nav-builder" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                2. Montagem
+            </button>
+            <button onclick="navigateTo('market')" id="nav-market" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                3. Mercado
+            </button>
+        </div>
+    </div>
+
+    <!-- Moldura do Smartphone (Mobile-First Container) -->
+    <div id="phone-frame" class="relative w-full max-w-[420px] h-[calc(100vh-52px)] sm:h-[812px] bg-slate-50 sm:rounded-[40px] sm:border-[10px] sm:border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- Status Bar Simulada (Apenas visual desktop) -->
+        <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 bg-white text-[11px] font-semibold text-slate-800 shrink-0">
+            <span>10:30</span>
+            <div class="w-20 h-4 bg-slate-900 rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+                <i class="ph-bold ph-cell-signal-full"></i>
+                <i class="ph-bold ph-wifi-high"></i>
+                <i class="ph-bold ph-battery-full"></i>
+            </div>
+        </div>
+
+        <!-- Toast de Feedback Não-Intrusivo -->
+        <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap animate-fade-in">
+            <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+            <span id="toast-msg">Ação realizada</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TELA 1: MINHAS LISTAS (VISÃO GERAL & CRIAÇÃO RÁPIDA)      -->
+        <!-- ========================================================= -->
+        <div id="screen-lists" class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <!-- Header -->
+            <header class="bg-white px-5 pt-4 pb-4 border-b border-slate-100 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">Bom dia, Casa</p>
+                        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Minhas Listas</h1>
+                    </div>
+                    <button onclick="openListModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm px-4 py-2.5 rounded-2xl shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-all">
+                        <i class="ph-bold ph-plus text-base"></i>
+                        <span>Nova Lista</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Conteúdo Scrollável -->
+            <main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 pb-24" id="lists-container">
+                <!-- Cards injetados via JS -->
+            </main>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TELA 2: MONTAGEM DA LISTA (CRUD DE ITENS FRICÇÃO ZERO)    -->
+        <!-- ========================================================= -->
+        <div id="screen-builder" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <!-- Header Compacto -->
+            <header class="bg-white px-4 pt-3 pb-3 border-b border-slate-200/80 shrink-0 z-10">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <button onclick="navigateTo('lists')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <h2 id="builder-title" class="text-base font-bold text-slate-900 truncate">Compra da Semana</h2>
+                        <p id="builder-subtitle" class="text-[11px] text-slate-500 truncate">Supermercado • Orçamento: R$ 300,00</p>
+                    </div>
+                    <button onclick="navigateTo('market')" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition shrink-0">
+                        <i class="ph-fill ph-shopping-cart text-emerald-400 text-sm"></i>
+                        <span>Ir ao Mercado</span>
+                    </button>
+                </div>
+
+                <!-- Resumo Orçamento vs Estimado -->
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-medium text-slate-500 block">Estimativa atual</span>
+                        <span id="builder-estimated" class="text-base font-extrabold text-slate-900">R$ 0,00</span>
+                    </div>
+                    <div id="builder-budget-badge" class="text-right">
+                        <!-- Status do orçamento injetado via JS -->
+                    </div>
+                </div>
+            </header>
+
+            <!-- Chips de Sugestões Frequentes (1 toque) -->
+            <div class="bg-white border-b border-slate-100 px-4 py-2.5 shrink-0">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <i class="ph-fill ph-sparkle text-amber-500"></i> Frequentes (1 toque)
+                    </span>
+                </div>
+                <div id="frequent-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <!-- Chips injetados via JS -->
+                </div>
+            </div>
+
+            <!-- Lista de Itens Agrupada por Categoria -->
+            <main id="builder-items-container" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-36">
+                <!-- Grupos de itens injetados via JS -->
+            </main>
+
+            <!-- Barra de Adição Rápida Fixa na Zona do Polegar (Bottom Thumb Zone) -->
+            <div class="bg-white border-t border-slate-200 p-3 pb-4 shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.04)] relative">
+                <!-- Dropdown de Autocomplete Inteligente (Aparece acima do input) -->
+                <div id="autocomplete-box" class="hidden absolute bottom-full left-3 right-3 mb-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-48 overflow-y-auto z-30">
+                    <!-- Sugestões injetadas via JS -->
+                </div>
+
+                <form onsubmit="handleQuickAdd(event)" class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                        <input 
+                            type="text" 
+                            id="quick-add-input" 
+                            oninput="handleQuickInput(this.value)"
+                            onfocus="handleQuickInput(this.value)"
+                            placeholder="Adicionar item (ex: Leite, Arroz...)" 
+                            autocomplete="off"
+                            class="w-full bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-500 rounded-2xl pl-10 pr-3 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition"
+                        >
+                    </div>
+                    <button type="submit" class="w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-sm shrink-0 transition">
+                        <i class="ph-bold ph-plus text-xl"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TELA 3: MODO MERCADO (EXECUÇÃO COM UMA MÃO)               -->
+        <!-- ========================================================= -->
+        <div id="screen-market" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-100">
+            <!-- Header de Execução de Alto Contraste -->
+            <header class="bg-slate-900 text-white px-4 pt-3.5 pb-3.5 shrink-0 z-10">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <button onclick="navigateTo('builder')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 active:scale-95 transition" title="Voltar para edição">
+                        <i class="ph-bold ph-pencil-simple text-base"></i>
+                    </button>
+                    <div class="flex-1 min-w-0 text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 block">Modo Mercado</span>
+                        <h2 id="market-title" class="text-sm font-bold text-white truncate">Compra da Semana</h2>
+                    </div>
+                    <!-- Toggle Agrupamento -->
+                    <button onclick="toggleMarketGrouping()" id="btn-group-toggle" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 flex items-center gap-1 active:scale-95 transition">
+                        <i class="ph-bold ph-squares-four text-emerald-400"></i>
+                        <span id="group-toggle-label">Corredor</span>
+                    </button>
+                </div>
+
+                <!-- Barra de Progresso -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span id="market-progress-text" class="text-slate-300">0 de 0 pegos</span>
+                        <span id="market-progress-pct" class="text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="market-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Área de Itens para Pegar e No Carrinho -->
+            <main id="market-items-container" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-4 pb-32">
+                <!-- Conteúdo dinâmico via JS -->
+            </main>
+
+            <!-- Rodapé Fixo Ergonômico (Thumb Zone) -->
+            <div class="bg-white border-t border-slate-200 px-4 pt-3 pb-4 shrink-0 z-20 shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div>
+                        <span class="text-[11px] font-medium text-slate-500 block">No carrinho agora</span>
+                        <div class="flex items-baseline gap-2">
+                            <span id="market-cart-total" class="text-xl font-extrabold text-slate-900">R$ 0,00</span>
+                            <span id="market-est-compare" class="text-xs font-medium text-slate-400">/ est. R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div id="market-budget-pill">
+                        <!-- Indicador de orçamento -->
+                    </div>
+                </div>
+                <button onclick="openFinishModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                    <i class="ph-bold ph-check-circle text-lg"></i>
+                    <span>Concluir Compra</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM SHEET 1: CRIAR / EDITAR LISTA                      -->
+        <!-- ========================================================= -->
+        <div id="modal-list" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-[1px] flex flex-col justify-end animate-fade-in">
+            <div class="bg-white rounded-t-3xl p-5 pb-7 shadow-2xl animate-slide-up">
+                <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="modal-list-title" class="text-lg font-extrabold text-slate-900">Nova Lista</h3>
+                    <button onclick="closeListModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveList(event)" class="space-y-3.5">
+                    <input type="hidden" id="edit-list-id">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Lista *</label>
+                        <input type="text" id="input-list-name" required placeholder="Ex: Compra do Mês, Churrasco..." class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Orçamento (Opcional)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">R$</span>
+                                <input type="number" step="0.01" id="input-list-budget" placeholder="0,00" class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl pl-8 pr-3 py-2.5 text-sm font-medium outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Local / Mercado</label>
+                            <input type="text" id="input-list-store" placeholder="Ex: Atacadão" class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
+                        </div>
+                    </div>
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" id="btn-delete-list" onclick="deleteCurrentEditingList()" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm hover:bg-rose-100 transition">
+                            <i class="ph-bold ph-trash"></i>
+                        </button>
+                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition">
+                            Salvar Lista
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM SHEET 2: EDITAR DETALHES DO ITEM                   -->
+        <!-- ========================================================= -->
+        <div id="modal-item" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-[1px] flex flex-col justify-end animate-fade-in">
+            <div class="bg-white rounded-t-3xl p-5 pb-7 shadow-2xl animate-slide-up max-h-[88%] overflow-y-auto no-scrollbar">
+                <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-900">Detalhes do Item</h3>
+                    <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveItemDetails(event)" class="space-y-3.5">
+                    <input type="hidden" id="edit-item-id">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Produto *</label>
+                        <input type="text" id="input-item-name" required class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantidade</label>
+                            <input type="number" step="0.1" min="0.1" id="input-item-qty" required class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Unidade</label>
+                            <select id="input-item-unit" class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3 py-2.5 text-sm font-semibold outline-none">
+                                <option value="un">Unidade (un)</option>
+                                <option value="kg">Quilo (kg)</option>
+                                <option value="L">Litro (L)</option>
+                                <option value="pct">Pacote (pct)</option>
+                                <option value="cx">Caixa (cx)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Categoria / Corredor</label>
+                            <select id="input-item-cat" class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3 py-2.5 text-sm font-semibold outline-none">
+                                <option value="Hortifruti">Hortifruti</option>
+                                <option value="Mercearia">Mercearia</option>
+                                <option value="Açougue & Frios">Açougue & Frios</option>
+                                <option value="Laticínios & Padaria">Laticínios & Padaria</option>
+                                <option value="Limpeza">Limpeza</option>
+                                <option value="Higiene">Higiene</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Preço Unit. Estimado</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">R$</span>
+                                <input type="number" step="0.01" min="0" id="input-item-price" placeholder="0,00" class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl pl-8 pr-3 py-2.5 text-sm font-semibold outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Prioridade na Compra</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="item-priority" value="essential" class="peer hidden">
+                                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800 transition">
+                                    Essencial
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="item-priority" value="normal" class="peer hidden" checked>
+                                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800 transition">
+                                    Normal
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="item-priority" value="optional" class="peer hidden">
+                                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-slate-200 peer-checked:border-slate-500 peer-checked:text-slate-800 transition">
+                                    Se achar
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="deleteCurrentEditingItem()" class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm hover:bg-rose-100 transition flex items-center gap-1.5">
+                            <i class="ph-bold ph-trash"></i>
+                            <span>Excluir</span>
+                        </button>
+                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition">
+                            Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- POPOVER / BOTTOM SHEET RÁPIDO DE PREÇO NO MERCADO         -->
+        <!-- ========================================================= -->
+        <div id="modal-quick-price" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-[1px] flex flex-col justify-end animate-fade-in">
+            <div class="bg-white rounded-t-3xl p-5 pb-7 shadow-2xl animate-slide-up">
+                <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3"></div>
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Ajustar Preço Real</span>
+                        <h3 id="qp-item-name" class="text-base font-extrabold text-slate-900">Leite Integral 1L</h3>
+                        <p id="qp-item-meta" class="text-xs text-slate-500">Quantidade: 2 un • Estimado: R$ 5,49/un</p>
+                    </div>
+                    <button onclick="closeQuickPriceModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveQuickPrice(event)" class="space-y-3">
+                    <input type="hidden" id="qp-item-id">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Preço Unitário na Prateleira (R$)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">R$</span>
+                            <input type="number" step="0.01" min="0" id="qp-input-price" required class="w-full bg-slate-50 border-2 border-emerald-500 rounded-2xl pl-11 pr-4 py-3 text-xl font-extrabold text-slate-900 outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 rounded-2xl shadow-sm transition">
+                        Confirmar Valor e Manter no Carrinho
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL DE RESUMO: CONCLUIR COMPRA                          -->
+        <!-- ========================================================= -->
+        <div id="modal-finish" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-5 animate-fade-in">
+            <div class="bg-white rounded-3xl w-full p-6 shadow-2xl text-center">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="ph-fill ph-check-circle text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-slate-900 mb-1">Compra Concluída!</h3>
+                <p class="text-xs text-slate-500 mb-5">Os preços reais foram salvos no seu histórico inteligente para futuras estimativas.</p>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2.5 mb-5 text-left">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-500 font-medium">Itens pegos no carrinho</span>
+                        <span id="finish-items-count" class="font-bold text-slate-800">0 de 0</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-500 font-medium">Total estimado inicial</span>
+                        <span id="finish-est-total" class="font-bold text-slate-600">R$ 0,00</span>
+                    </div>
+                    <div class="border-t border-slate-200/80 pt-2 flex justify-between items-baseline">
+                        <span class="text-xs font-bold text-slate-700">Total Real Gasto</span>
+                        <span id="finish-real-total" class="text-xl font-extrabold text-emerald-600">R$ 0,00</span>
+                    </div>
+                    <div id="finish-diff-banner" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl text-center">
+                        <!-- Diferença vs estimado -->
+                    </div>
+                </div>
+
+                <button onclick="confirmAndArchivePurchase()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-2xl transition">
+                    Voltar para Minhas Listas
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // ESTADO EM MEMÓRIA & CATÁLOGO INTELIGENTE (MOCK DATA REALISTA)
+        // =====================================================================
+        const CATALOG = [
+            { name: 'Leite Integral 1L', category: 'Laticínios & Padaria', unit: 'un', avgPrice: 5.49 },
+            { name: 'Café Torrado e Moído 500g', category: 'Mercearia', unit: 'pct', avgPrice: 18.90 },
+            { name: 'Peito de Frango', category: 'Açougue & Frios', unit: 'kg', avgPrice: 21.90 },
+            { name: 'Arroz Branco Tipo 1 5kg', category: 'Mercearia', unit: 'pct', avgPrice: 27.50 },
+            { name: 'Detergente Líquido', category: 'Limpeza', unit: 'un', avgPrice: 2.69 },
+            { name: 'Banana Prata', category: 'Hortifruti', unit: 'kg', avgPrice: 6.99 },
+            { name: 'Queijo Mussarela Fatiado', category: 'Açougue & Frios', unit: 'kg', avgPrice: 44.90 },
+            { name: 'Ovos Brancos (Dúzia)', category: 'Hortifruti', unit: 'cx', avgPrice: 11.50 },
+            { name: 'Feijão Carioca 1kg', category: 'Mercearia', unit: 'pct', avgPrice: 8.49 },
+            { name: 'Papel Higiênico 12 rolos', category: 'Higiene', unit: 'pct', avgPrice: 19.90 },
+            { name: 'Tomate Italiano', category: 'Hortifruti', unit: 'kg', avgPrice: 8.90 },
+            { name: 'Pão de Forma Integral', category: 'Laticínios & Padaria', unit: 'pct', avgPrice: 9.20 },
+            { name: 'Carvão Vegetal 4kg', category: 'Mercearia', unit: 'pct', avgPrice: 16.50 },
+            { name: 'Contra Filé Bovino', category: 'Açougue & Frios', unit: 'kg', avgPrice: 46.90 },
+            { name: 'Pão de Alho Tradicional', category: 'Laticínios & Padaria', unit: 'pct', avgPrice: 12.90 },
+        ];
+
+        let state = {
+            currentScreen: 'lists', // 'lists' | 'builder' | 'market'
+            activeListId: 'list-1',
+            marketGroupByCategory: true,
+            collapsedCart: false,
+            lists: [
+                {
+                    id: 'list-1',
+                    title: 'Compra da Semana',
+                    store: 'Supermercado Central',
+                    budget: 200.00,
+                    updatedAt: 'Atualizada hoje, 09:40',
+                    items: [
+                        { id: 'i-1', name: 'Banana Prata', qty: 1.5, unit: 'kg', category: 'Hortifruti', estPrice: 6.99, actualPrice: 6.99, checked: true, priority: 'normal' },
+                        { id: 'i-2', name: 'Tomate Italiano', qty: 1, unit: 'kg', category: 'Hortifruti', estPrice: 8.90, actualPrice: 8.90, checked: false, priority: 'normal' },
+                        { id: 'i-3', name: 'Leite Integral 1L', qty: 4, unit: 'un', category: 'Laticínios & Padaria', estPrice: 5.49, actualPrice: 5.29, checked: true, priority: 'essential' },
+                        { id: 'i-4', name: 'Café Torrado e Moído 500g', qty: 1, unit: 'pct', category: 'Mercearia', estPrice: 18.90, actualPrice: 18.90, checked: false, priority: 'essential' },
+                        { id: 'i-5', name: 'Arroz Branco Tipo 1 5kg', qty: 1, unit: 'pct', category: 'Mercearia', estPrice: 27.50, actualPrice: 27.50, checked: false, priority: 'normal' },
+                        { id: 'i-6', name: 'Peito de Frango', qty: 2, unit: 'kg', category: 'Açougue & Frios', estPrice: 21.90, actualPrice: 21.90, checked: false, priority: 'essential' },
+                        { id: 'i-7', name: 'Queijo Mussarela Fatiado', qty: 0.4, unit: 'kg', category: 'Açougue & Frios', estPrice: 44.90, actualPrice: 44.90, checked: false, priority: 'optional' },
+                        { id: 'i-8', name: 'Detergente Líquido', qty: 2, unit: 'un', category: 'Limpeza', estPrice: 2.69, actualPrice: 2.69, checked: true, priority: 'normal' },
+                    ]
+                },
+                {
+                    id: 'list-2',
+                    title: 'Churrasco Sábado',
+                    store: 'Açougue & Cia',
+                    budget: 250.00,
+                    updatedAt: 'Ontem, 19:15',
+                    items: [
+                        { id: 'i-20', name: 'Contra Filé Bovino', qty: 2.5, unit: 'kg', category: 'Açougue & Frios', estPrice: 46.90, actualPrice: 46.90, checked: false, priority: 'essential' },
+                        { id: 'i-21', name: 'Pão de Alho Tradicional', qty: 2, unit: 'pct', category: 'Laticínios & Padaria', estPrice: 12.90, actualPrice: 12.90, checked: false, priority: 'normal' },
+                        { id: 'i-22', name: 'Carvão Vegetal 4kg', qty: 1, unit: 'pct', category: 'Mercearia', estPrice: 16.50, actualPrice: 16.50, checked: false, priority: 'essential' },
+                    ]
+                },
+                {
+                    id: 'list-3',
+                    title: 'Reposição Rápida',
+                    store: 'Farmácia / Mercado',
+                    budget: 0,
+                    updatedAt: 'Há 3 dias',
+                    items: [
+                        { id: 'i-30', name: 'Papel Higiênico 12 rolos', qty: 1, unit: 'pct', category: 'Higiene', estPrice: 19.90, actualPrice: 19.90, checked: false, priority: 'essential' },
+                        { id: 'i-31', name: 'Ovos Brancos (Dúzia)', qty: 1, unit: 'cx', category: 'Hortifruti', estPrice: 11.50, actualPrice: 11.50, checked: false, priority: 'normal' },
+                    ]
+                }
+            ]
+        };
+
+        // =====================================================================
+        // UTILITÁRIOS DE FORMATAÇÃO E HELPERS
+        // =====================================================================
+        const formatBRL = (val) => {
+            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        const formatQty = (qty, unit) => {
+            const cleanQty = Number.isInteger(qty) ? qty : qty.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+            return `${cleanQty} ${unit}`;
+        };
+
+        const getActiveList = () => state.lists.find(l => l.id === state.activeListId) || state.lists[0];
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        // =====================================================================
+        // NAVEGAÇÃO ENTRE TELAS
+        // =====================================================================
+        function navigateTo(screen, listId = null) {
+            if (listId) state.activeListId = listId;
+            state.currentScreen = screen;
+
+            // Atualizar botões da barra superior do protótipo
+            ['lists', 'builder', 'market'].forEach(s => {
+                const btn = document.getElementById(`nav-${s}`);
+                const screenEl = document.getElementById(`screen-${s}`);
+                if (s === screen) {
+                    btn.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-center bg-emerald-600 text-white shadow-sm';
+                    screenEl.classList.remove('hidden');
+                    screenEl.classList.add('flex');
+                } else {
+                    btn.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all text-center text-slate-400 hover:text-white';
+                    screenEl.classList.add('hidden');
+                    screenEl.classList.remove('flex');
+                }
+            });
+
+            if (screen === 'lists') renderListsScreen();
+            if (screen === 'builder') renderBuilderScreen();
+            if (screen === 'market') renderMarketScreen();
+        }
+
+        // =====================================================================
+        // TELA 1: RENDERIZAÇÃO DE MINHAS LISTAS
+        // =====================================================================
+        function renderListsScreen() {
+            const container = document.getElementById('lists-container');
+            if (state.lists.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 px-6">
+                        <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-slate-400">
+                            <i class="ph-bold ph-list-plus text-2xl"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1">Nenhuma lista ativa</h3>
+                        <p class="text-xs text-slate-500 mb-4">Crie sua primeira lista para começar a planejar suas compras.</p>
+                        <button onclick="openListModal()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Criar Lista</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.lists.map(list => {
+                const totalItems = list.items.length;
+                const checkedItems = list.items.filter(i => i.checked).length;
+                const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
+                const estTotal = list.items.reduce((acc, i) => acc + (i.qty * i.estPrice), 0);
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-emerald-300 transition group">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div onclick="navigateTo('builder', '${list.id}')" class="flex-1 cursor-pointer">
+                                <div class="flex items-center gap-2 mb-0.5">
+                                    <h3 class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition">${list.title}</h3>
+                                </div>
+                                <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                                    ${list.store ? `<span class="text-slate-600 font-medium">${list.store}</span> • ` : ''}
+                                    <span>${list.updatedAt}</span>
+                                </p>
+                            </div>
+                            <button onclick="openListModal('${list.id}')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 flex items-center justify-center transition" title="Editar lista">
+                                <i class="ph-bold ph-dots-three-vertical text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Barra de progresso -->
+                        <div onclick="navigateTo('builder', '${list.id}')" class="cursor-pointer mb-3">
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-600">${checkedItems}/${totalItems} itens pegos</span>
+                                <span class="text-slate-900 font-bold">${formatBRL(estTotal)}</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Ações Diretas no Card -->
+                        <div class="flex gap-2 pt-1 border-t border-slate-100">
+                            <button onclick="navigateTo('builder', '${list.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-bold ph-pencil-simple"></i>
+                                <span>Editar Itens</span>
+                            </button>
+                            <button onclick="navigateTo('market', '${list.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-fill ph-shopping-cart"></i>
+                                <span>Modo Mercado</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // TELA 2: MONTAGEM DA LISTA (CRUD DE ITENS)
+        // =====================================================================
+        function renderBuilderScreen() {
+            const list = getActiveList();
+            if (!list) return navigateTo('lists');
+
+            document.getElementById('builder-title').textContent = list.title;
+            document.getElementById('builder-subtitle').textContent = `${list.store || 'Sem loja definida'} • ${list.items.length} itens`;
+
+            const estTotal = list.items.reduce((acc, i) => acc + (i.qty * i.estPrice), 0);
+            document.getElementById('builder-estimated').textContent = formatBRL(estTotal);
+
+            const budgetBadge = document.getElementById('builder-budget-badge');
+            if (list.budget && list.budget > 0) {
+                const diff = list.budget - estTotal;
+                if (diff >= 0) {
+                    budgetBadge.innerHTML = `
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Dentro da meta</span>
+                        <span class="text-xs font-semibold text-slate-600 block mt-0.5">Restam ${formatBRL(diff)}</span>
+                    `;
+                } else {
+                    budgetBadge.innerHTML = `
+                        <span class="text-[10px] font-bold uppercase text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">Acima da meta</span>
+                        <span class="text-xs font-semibold text-rose-600 block mt-0.5">+${formatBRL(Math.abs(diff))}</span>
+                    `;
+                }
+            } else {
+                budgetBadge.innerHTML = `<span class="text-[11px] text-slate-400">Sem teto de gasto</span>`;
+            }
+
+            // Renderizar Chips de Sugestões Frequentes (itens do catálogo que ainda não estão na lista)
+            const existingNames = new Set(list.items.map(i => i.name.toLowerCase()));
+            const suggestions = CATALOG.filter(c => !existingNames.has(c.name.toLowerCase())).slice(0, 7);
+            const chipsContainer = document.getElementById('frequent-chips');
+            chipsContainer.innerHTML = suggestions.map(s => `
+                <button onclick="addCatalogItem('${s.name.replace(/'/g, "\\'")}')" class="shrink-0 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-transparent text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1 transition active:scale-95">
+                    <i class="ph-bold ph-plus text-[10px] text-emerald-600"></i>
+                    <span>${s.name.split(' ')[0]} ${s.name.split(' ')[1] || ''}</span>
+                </button>
+            `).join('');
+
+            // Agrupar itens por categoria
+            const container = document.getElementById('builder-items-container');
+            if (list.items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <p class="text-sm font-bold text-slate-700 mb-1">Lista vazia</p>
+                        <p class="text-xs text-slate-400">Use a barra abaixo ou toque nas sugestões acima para adicionar itens rapidamente.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const grouped = list.items.reduce((acc, item) => {
+                const cat = item.category || 'Outros';
+                if (!acc[cat]) acc[cat] = [];
+                acc[cat].push(item);
+                return acc;
+            }, {});
+
+            container.innerHTML = Object.entries(grouped).map(([category, items]) => `
+                <div>
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${category}</h3>
+                        <span class="text-[11px] font-semibold text-slate-400">${items.length}</span>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                        ${items.map(item => `
+                            <div class="p-3 flex items-center justify-between gap-2.5 hover:bg-slate-50/70 transition">
+                                <div onclick="openItemModal('${item.id}')" class="flex-1 min-w-0 cursor-pointer">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-sm font-bold text-slate-900 truncate">${item.name}</span>
+                                        ${item.priority === 'essential' ? '<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Essencial"></span>' : ''}
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                                        <span>${formatBRL(item.estPrice)}/${item.unit}</span>
+                                        <span>•</span>
+                                        <span class="font-semibold text-slate-700">${formatBRL(item.qty * item.estPrice)}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Controles Rápidos de Quantidade (- / +) -->
+                                <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
+                                    <button onclick="changeItemQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 hover:text-rose-600 font-bold flex items-center justify-center shadow-2xs active:scale-90 transition">
+                                        <i class="ph-bold ${item.qty <= 1 ? 'ph-trash text-rose-500' : 'ph-minus'} text-xs"></i>
+                                    </button>
+                                    <span onclick="openItemModal('${item.id}')" class="px-2.5 text-xs font-extrabold text-slate-800 min-w-[44px] text-center cursor-pointer">
+                                        ${formatQty(item.qty, item.unit)}
+                                    </span>
+                                    <button onclick="changeItemQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 hover:text-emerald-600 font-bold flex items-center justify-center shadow-2xs active:scale-90 transition">
+                                        <i class="ph-bold ph-plus text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // TELA 3: MODO MERCADO (EXPERIÊNCIA DE EXECUÇÃO COM UMA MÃO)
+        // =====================================================================
+        function renderMarketScreen() {
+            const list = getActiveList();
+            if (!list) return navigateTo('lists');
+
+            document.getElementById('market-title').textContent = list.title;
+            document.getElementById('group-toggle-label').textContent = state.marketGroupByCategory ? 'Corredor' : 'Corrida';
+
+            const totalCount = list.items.length;
+            const checkedItems = list.items.filter(i => i.checked);
+            const pendingItems = list.items.filter(i => !i.checked);
+            const pct = totalCount > 0 ? Math.round((checkedItems.length / totalCount) * 100) : 0;
+
+            document.getElementById('market-progress-text').textContent = `${checkedItems.length} de ${totalCount} pegos`;
+            document.getElementById('market-progress-pct').textContent = `${pct}%`;
+            document.getElementById('market-progress-bar').style.width = `${pct}%`;
+
+            // Totais
+            const estTotal = list.items.reduce((acc, i) => acc + (i.qty * i.estPrice), 0);
+            const cartTotal = checkedItems.reduce((acc, i) => acc + (i.qty * (i.actualPrice ?? i.estPrice)), 0);
+
+            document.getElementById('market-cart-total').textContent = formatBRL(cartTotal);
+            document.getElementById('market-est-compare').textContent = `/ est. ${formatBRL(estTotal)}`;
+
+            const budgetPill = document.getElementById('market-budget-pill');
+            if (list.budget && list.budget > 0) {
+                const isOver = cartTotal > list.budget;
+                budgetPill.innerHTML = `
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isOver ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                        ${isOver ? 'Acima do teto' : `Meta: ${formatBRL(list.budget)}`}
+                    </span>
+                `;
+            } else {
+                budgetPill.innerHTML = '';
+            }
+
+            const container = document.getElementById('market-items-container');
+            let html = '';
+
+            // SEÇÃO 1: FALTA PEGAR
+            if (pendingItems.length === 0) {
+                html += `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
+                        <i class="ph-fill ph-confetti text-3xl text-emerald-600 mb-2"></i>
+                        <h3 class="text-sm font-extrabold text-emerald-900">Tudo no carrinho!</h3>
+                        <p class="text-xs text-emerald-700 mt-0.5">Você já pegou todos os itens desta lista.</p>
+                    </div>
+                `;
+            } else {
+                html += `<div>`;
+                html += `<div class="flex items-center justify-between mb-2 px-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Falta pegar (${pendingItems.length})</span>
+                         </div>`;
+
+                if (state.marketGroupByCategory) {
+                    const grouped = pendingItems.reduce((acc, item) => {
+                        const cat = item.category || 'Outros';
+                        if (!acc[cat]) acc[cat] = [];
+                        acc[cat].push(item);
+                        return acc;
+                    }, {});
+
+                    html += Object.entries(grouped).map(([cat, items]) => `
+                        <div class="mb-3.5">
+                            <span class="inline-block text-[11px] font-bold text-slate-500 bg-slate-200/70 px-2.5 py-0.5 rounded-md mb-2">${cat}</span>
+                            <div class="space-y-2">
+                                ${items.map(renderMarketPendingCard).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    html += `<div class="space-y-2">${pendingItems.map(renderMarketPendingCard).join('')}</div>`;
+                }
+                html += `</div>`;
+            }
+
+            // SEÇÃO 2: NO CARRINHO (Colapsável)
+            if (checkedItems.length > 0) {
+                html += `
+                    <div class="pt-2">
+                        <button onclick="toggleCartCollapse()" class="w-full flex items-center justify-between px-2 py-2 text-xs font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-700">
+                            <span>No carrinho (${checkedItems.length})</span>
+                            <i class="ph-bold ${state.collapsedCart ? 'ph-caret-down' : 'ph-caret-up'} text-sm"></i>
+                        </button>
+                        ${!state.collapsedCart ? `
+                            <div class="space-y-2 mt-1">
+                                ${checkedItems.map(renderMarketCheckedCard).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderMarketPendingCard(item) {
+            const priorityTag = item.priority === 'essential'
+                ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Essencial</span>`
+                : item.priority === 'optional'
+                ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">Se achar</span>`
+                : '';
+
+            return `
+                <div class="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-emerald-500 shadow-2xs flex items-stretch overflow-hidden transition active:scale-[0.99]">
+                    <!-- Área Grande de Toque para Check (Polegar) -->
+                    <div onclick="toggleMarketCheck('${item.id}')" class="flex-1 p-3.5 flex items-center gap-3.5 cursor-pointer">
+                        <div class="w-7 h-7 rounded-xl border-2 border-slate-300 flex items-center justify-center shrink-0 bg-slate-50"></div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[15px] font-bold text-slate-900 leading-snug">${item.name}</span>
+                                ${priorityTag}
+                            </div>
+                            <span class="text-xs font-extrabold text-emerald-700 mt-0.5 block">${formatQty(item.qty, item.unit)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Botão Lateral Discreto de Preço -->
+                    <button onclick="openQuickPriceModal('${item.id}')" class="px-3.5 bg-slate-50 hover:bg-slate-100 border-l border-slate-100 flex flex-col items-end justify-center shrink-0 transition" title="Ajustar preço">
+                        <span class="text-xs font-extrabold text-slate-800">${formatBRL(item.qty * item.estPrice)}</span>
+                        <span class="text-[10px] font-medium text-slate-400 flex items-center gap-0.5">
+                            ${formatBRL(item.estPrice)}/${item.unit} <i class="ph-bold ph-pencil-simple"></i>
+                        </span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderMarketCheckedCard(item) {
+            const unitPrice = item.actualPrice ?? item.estPrice;
+            const priceChanged = item.actualPrice !== undefined && item.actualPrice !== item.estPrice;
+
+            return `
+                <div class="bg-slate-200/60 rounded-2xl border border-slate-200/80 flex items-stretch overflow-hidden opacity-85">
+                    <div onclick="toggleMarketCheck('${item.id}')" class="flex-1 p-3 flex items-center gap-3 cursor-pointer">
+                        <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <i class="ph-bold ph-check text-sm"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-sm font-semibold text-slate-500 line-through block truncate">${item.name}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">${formatQty(item.qty, item.unit)}</span>
+                        </div>
+                    </div>
+
+                    <button onclick="openQuickPriceModal('${item.id}')" class="px-3.5 bg-slate-200/50 hover:bg-slate-200 border-l border-slate-300/50 flex flex-col items-end justify-center shrink-0 transition">
+                        <span class="text-xs font-bold ${priceChanged ? 'text-emerald-700' : 'text-slate-600'}">${formatBRL(item.qty * unitPrice)}</span>
+                        <span class="text-[10px] font-semibold text-emerald-700 underline">Ajustar R$</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // INTERAÇÕES DE CRUD & MERCADO
+        // =====================================================================
+        function handleQuickInput(val) {
+            const box = document.getElementById('autocomplete-box');
+            const query = val.trim().toLowerCase();
+
+            if (!query) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const matches = CATALOG.filter(c => c.name.toLowerCase().includes(query));
+            if (matches.length === 0) {
+                box.innerHTML = `
+                    <button type="button" onclick="addCustomItem('${val.replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center justify-between">
+                        <span>Adicionar "${val}"</span>
+                        <span class="text-xs bg-emerald-100 px-2 py-0.5 rounded-md">Novo item</span>
+                    </button>
+                `;
+            } else {
+                box.innerHTML = matches.map(m => `
+                    <button type="button" onclick="addCatalogItem('${m.name.replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-0 flex items-center justify-between">
+                        <div>
+                            <span class="text-sm font-bold text-slate-800 block">${m.name}</span>
+                            <span class="text-[11px] text-slate-400">${m.category}</span>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">~${formatBRL(m.avgPrice)}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function handleQuickAdd(e) {
+            e.preventDefault();
+            const input = document.getElementById('quick-add-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const exactMatch = CATALOG.find(c => c.name.toLowerCase() === val.toLowerCase());
+            if (exactMatch) {
+                addCatalogItem(exactMatch.name);
+            } else {
+                addCustomItem(val);
+            }
+        }
+
+        function addCatalogItem(catalogName) {
+            const list = getActiveList();
+            const catItem = CATALOG.find(c => c.name === catalogName);
+            if (!catItem) return;
+
+            const existing = list.items.find(i => i.name.toLowerCase() === catalogName.toLowerCase());
+            if (existing) {
+                existing.qty += 1;
+                showToast(`+1 ${existing.name}`);
+            } else {
+                list.items.unshift({
+                    id: 'item-' + Date.now(),
+                    name: catItem.name,
+                    qty: 1,
+                    unit: catItem.unit,
+                    category: catItem.category,
+                    estPrice: catItem.avgPrice,
+                    actualPrice: catItem.avgPrice,
+                    checked: false,
+                    priority: 'normal'
+                });
+                showToast(`${catItem.name} adicionado`);
+            }
+
+            document.getElementById('quick-add-input').value = '';
+            document.getElementById('autocomplete-box').classList.add('hidden');
+            renderBuilderScreen();
+        }
+
+        function addCustomItem(name) {
+            const list = getActiveList();
+            const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
+            list.items.unshift({
+                id: 'item-' + Date.now(),
+                name: formattedName,
+                qty: 1,
+                unit: 'un',
+                category: 'Mercearia',
+                estPrice: 0,
+                actualPrice: 0,
+                checked: false,
+                priority: 'normal'
+            });
+
+            document.getElementById('quick-add-input').value = '';
+            document.getElementById('autocomplete-box').classList.add('hidden');
+            showToast(`${formattedName} adicionado`);
+            renderBuilderScreen();
+        }
+
+        function changeItemQty(itemId, delta) {
+            const list = getActiveList();
+            const idx = list.items.findIndex(i => i.id === itemId);
+            if (idx === -1) return;
+
+            const step = list.items[idx].unit === 'kg' ? 0.5 : 1;
+            const newQty = Number((list.items[idx].qty + (delta * step)).toFixed(2));
+
+            if (newQty <= 0) {
+                const removed = list.items.splice(idx, 1)[0];
+                showToast(`${removed.name} removido`);
+            } else {
+                list.items[idx].qty = newQty;
+            }
+            renderBuilderScreen();
+        }
+
+        // Modal Criar / Editar Lista
+        function openListModal(listId = null) {
+            const modal = document.getElementById('modal-list');
+            const titleEl = document.getElementById('modal-list-title');
+            const deleteBtn = document.getElementById('btn-delete-list');
+
+            if (listId) {
+                const list = state.lists.find(l => l.id === listId);
+                titleEl.textContent = 'Editar Lista';
+                document.getElementById('edit-list-id').value = list.id;
+                document.getElementById('input-list-name').value = list.title;
+                document.getElementById('input-list-budget').value = list.budget || '';
+                document.getElementById('input-list-store').value = list.store || '';
+                deleteBtn.classList.remove('hidden');
+            } else {
+                titleEl.textContent = 'Nova Lista';
+                document.getElementById('edit-list-id').value = '';
+                document.getElementById('input-list-name').value = '';
+                document.getElementById('input-list-budget').value = '';
+                document.getElementById('input-list-store').value = '';
+                deleteBtn.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeListModal() {
+            document.getElementById('modal-list').classList.add('hidden');
+        }
+
+        function saveList(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-list-id').value;
+            const title = document.getElementById('input-list-name').value.trim();
+            const budget = parseFloat(document.getElementById('input-list-budget').value) || 0;
+            const store = document.getElementById('input-list-store').value.trim();
+
+            if (!title) return;
+
+            if (id) {
+                const list = state.lists.find(l => l.id === id);
+                list.title = title;
+                list.budget = budget;
+                list.store = store;
+                list.updatedAt = 'Editada agora';
+                showToast('Lista atualizada');
+            } else {
+                const newList = {
+                    id: 'list-' + Date.now(),
+                    title,
+                    store,
+                    budget,
+                    updatedAt: 'Criada agora',
+                    items: []
+                };
+                state.lists.unshift(newList);
+                state.activeListId = newList.id;
+                closeListModal();
+                showToast('Lista criada!');
+                navigateTo('builder', newList.id);
+                return;
+            }
+
+            closeListModal();
+            renderListsScreen();
+        }
+
+        function deleteCurrentEditingList() {
+            const id = document.getElementById('edit-list-id').value;
+            state.lists = state.lists.filter(l => l.id !== id);
+            if (state.lists.length > 0) state.activeListId = state.lists[0].id;
+            closeListModal();
+            showToast('Lista excluída');
+            renderListsScreen();
+        }
+
+        // Modal Editar Detalhes do Item
+        function openItemModal(itemId) {
+            const list = getActiveList();
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('input-item-name').value = item.name;
+            document.getElementById('input-item-qty').value = item.qty;
+            document.getElementById('input-item-unit').value = item.unit;
+            document.getElementById('input-item-cat').value = item.category;
+            document.getElementById('input-item-price').value = item.estPrice || '';
+
+            document.querySelectorAll('input[name="item-priority"]').forEach(r => {
+                r.checked = r.value === (item.priority || 'normal');
+            });
+
+            document.getElementById('modal-item').classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('modal-item').classList.add('hidden');
+        }
+
+        function saveItemDetails(e) {
+            e.preventDefault();
+            const list = getActiveList();
+            const id = document.getElementById('edit-item-id').value;
+            const item = list.items.find(i => i.id === id);
+            if (!item) return;
+
+            item.name = document.getElementById('input-item-name').value.trim();
+            item.qty = parseFloat(document.getElementById('input-item-qty').value) || 1;
+            item.unit = document.getElementById('input-item-unit').value;
+            item.category = document.getElementById('input-item-cat').value;
+            const price = parseFloat(document.getElementById('input-item-price').value) || 0;
+            item.estPrice = price;
+            item.actualPrice = price;
+            item.priority = document.querySelector('input[name="item-priority"]:checked').value;
+
+            closeItemModal();
+            showToast('Item atualizado');
+            renderBuilderScreen();
+        }
+
+        function deleteCurrentEditingItem() {
+            const list = getActiveList();
+            const id = document.getElementById('edit-item-id').value;
+            list.items = list.items.filter(i => i.id !== id);
+            closeItemModal();
+            showToast('Item excluído');
+            renderBuilderScreen();
+        }
+
+        // Ações do Modo Mercado
+        function toggleMarketCheck(itemId) {
+            const list = getActiveList();
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.checked = !item.checked;
+            if (item.checked && (item.actualPrice === undefined || item.actualPrice === null)) {
+                item.actualPrice = item.estPrice;
+            }
+            renderMarketScreen();
+        }
+
+        function toggleMarketGrouping() {
+            state.marketGroupByCategory = !state.marketGroupByCategory;
+            renderMarketScreen();
+        }
+
+        function toggleCartCollapse() {
+            state.collapsedCart = !state.collapsedCart;
+            renderMarketScreen();
+        }
+
+        function openQuickPriceModal(itemId) {
+            const list = getActiveList();
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('qp-item-id').value = item.id;
+            document.getElementById('qp-item-name').textContent = item.name;
+            document.getElementById('qp-item-meta').textContent = `Qtd: ${formatQty(item.qty, item.unit)} • Estimado: ${formatBRL(item.estPrice)}/${item.unit}`;
+            document.getElementById('qp-input-price').value = (item.actualPrice ?? item.estPrice) || '';
+
+            document.getElementById('modal-quick-price').classList.remove('hidden');
+            setTimeout(() => document.getElementById('qp-input-price').focus(), 100);
+        }
+
+        function closeQuickPriceModal() {
+            document.getElementById('modal-quick-price').classList.add('hidden');
+        }
+
+        function saveQuickPrice(e) {
+            e.preventDefault();
+            const list = getActiveList();
+            const id = document.getElementById('qp-item-id').value;
+            const item = list.items.find(i => i.id === id);
+            if (!item) return;
+
+            const val = parseFloat(document.getElementById('qp-input-price').value);
+            if (!isNaN(val) && val >= 0) {
+                item.actualPrice = val;
+                item.checked = true; // Marca automaticamente ao confirmar preço na prateleira
+            }
+
+            closeQuickPriceModal();
+            showToast('Preço registrado no carrinho');
+            renderMarketScreen();
+        }
+
+        // Concluir Compra
+        function openFinishModal() {
+            const list = getActiveList();
+            const checkedItems = list.items.filter(i => i.checked);
+            const estTotal = list.items.reduce((acc, i) => acc + (i.qty * i.estPrice), 0);
+            const realTotal = checkedItems.reduce((acc, i) => acc + (i.qty * (i.actualPrice ?? i.estPrice)), 0);
+
+            document.getElementById('finish-items-count').textContent = `${checkedItems.length} de ${list.items.length}`;
+            document.getElementById('finish-est-total').textContent = formatBRL(estTotal);
+            document.getElementById('finish-real-total').textContent = formatBRL(realTotal);
+
+            const diff = estTotal - realTotal;
+            const diffBanner = document.getElementById('finish-diff-banner');
+            if (diff > 0.05) {
+                diffBanner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl text-center bg-emerald-100 text-emerald-800';
+                diffBanner.textContent = `Você gastou ${formatBRL(diff)} a menos que o estimado!`;
+            } else if (diff < -0.05) {
+                diffBanner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl text-center bg-amber-100 text-amber-800';
+                diffBanner.textContent = `Diferença de +${formatBRL(Math.abs(diff))} em relação ao estimado.`;
+            } else {
+                diffBanner.className = 'text-[11px] font-bold px-3 py-2 rounded-xl text-center bg-slate-200 text-slate-700';
+                diffBanner.textContent = 'Valor exato dentro da estimativa inicial.';
+            }
+
+            document.getElementById('modal-finish').classList.remove('hidden');
+        }
+
+        function confirmAndArchivePurchase() {
+            const list = getActiveList();
+            // Atualiza o catálogo em memória com os últimos preços reais (simulando o aprendizado do sistema)
+            list.items.forEach(item => {
+                if (item.checked && item.actualPrice > 0) {
+                    const cat = CATALOG.find(c => c.name.toLowerCase() === item.name.toLowerCase());
+                    if (cat) cat.avgPrice = item.actualPrice;
+                    item.estPrice = item.actualPrice;
+                }
+                item.checked = false; // Reseta para reutilização ou arquivamento
+            });
+            list.updatedAt = 'Compra concluída agora';
+
+            document.getElementById('modal-finish').classList.add('hidden');
+            showToast('Histórico de preços atualizado!');
+            navigateTo('lists');
+        }
+
+        // Fechar autocomplete ao clicar fora
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('autocomplete-box');
+            const input = document.getElementById('quick-add-input');
+            if (box && !box.contains(e.target) && e.target !== input) {
+                box.classList.add('hidden');
+            }
+        });
+
+        // Inicialização
+        window.onload = () => {
+            navigateTo('lists');
+        };
+    </script>
+</body>
+</html>
